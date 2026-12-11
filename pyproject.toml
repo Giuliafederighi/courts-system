@@ -1,0 +1,18 @@
+[project]
+name = "harmonia"
+version = "0.1.0"
+description = "Court rotation queue for Sociedade Harmonia de Tênis"
+requires-python = ">=3.12"
+dependencies = []  # production dependencies: none yet
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+extend-exclude = ["scr"]  # Giu's learning file, kept as written
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

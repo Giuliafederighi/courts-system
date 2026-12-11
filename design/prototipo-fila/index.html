@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Quadras · Sociedade Harmonia de Tênis (protótipo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../sistema/tokens.css">
+<script>
+  // Aplica as preferências salvas antes de desenhar a tela, para não piscar.
+  const salvo = JSON.parse(localStorage.getItem("harmonia-leitura") || "{}");
+  if (salvo.texto) document.documentElement.dataset.texto = salvo.texto;
+  if (salvo.tema) document.documentElement.dataset.tema = salvo.tema;
+</script>
+<style>
+  .app { max-width: 34em; margin: 0 auto; padding-bottom: var(--e-6); }
+
+  /* Cabeçalho */
+  .topo { display: flex; justify-content: space-between; align-items: center; gap: var(--e-3); flex-wrap: wrap;
+          padding: var(--e-4) var(--e-4) var(--e-3); padding-top: max(var(--e-4), env(safe-area-inset-top)); }
+  .clube { font-size: var(--t-corpo); font-weight: var(--peso-forte); color: var(--texto); }
+  .atualizado { font-size: var(--t-pequeno); color: var(--texto-suave); }
+  .botao-leitura { min-width: var(--alvo-toque); min-height: var(--alvo-toque); border-radius: 999px;
+                   border: 2px solid var(--marca); background: var(--superficie); color: var(--texto);
+                   font-weight: var(--peso-forte); padding: 0 var(--e-4); cursor: pointer; white-space: nowrap; }
+
+  /* Resposta principal */
+  .resposta { margin: 0 var(--e-4); background: var(--marca); color: var(--sobre-marca);
+              border-radius: var(--raio-grande); padding: var(--e-5) var(--e-4); }
+  .resposta .pergunta { font-size: var(--t-corpo); }
+  .resposta .numero { font-size: var(--t-numero); font-weight: var(--peso-forte); line-height: 1.1; margin: var(--e-1) 0 var(--e-2); }
+  .resposta .apoio { font-size: var(--t-corpo); }
+  .resposta .faixa { height: 0.35em; width: 3em; background: var(--saibro); border-radius: 999px; margin-bottom: var(--e-3); }
+
+  /* Seções */
+  section { padding: 0 var(--e-4); }
+  h2 { font-size: var(--t-titulo); font-weight: var(--peso-forte); color: var(--texto); margin: var(--e-6) 0 var(--e-3); }
+  .cartao { background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio);
+            padding: var(--e-4); margin-bottom: var(--e-3); }
+  .linha { display: flex; justify-content: space-between; align-items: center; gap: var(--e-3); flex-wrap: wrap; }
+  .linha-fila { display: flex; align-items: flex-start; gap: var(--e-3); }
+  .posicao { font-size: var(--t-titulo); font-weight: var(--peso-forte); color: var(--saibro-texto); min-width: 2.2em; }
+  .nomes { flex: 1 1 10em; font-size: var(--t-corpo); }
+  .detalhe { font-size: var(--t-pequeno); color: var(--texto-suave); margin-top: var(--e-1); }
+  .espera { font-size: var(--t-destaque); font-weight: var(--peso-forte); margin-top: var(--e-2); }
+  .quadra { font-size: var(--t-destaque); font-weight: var(--peso-forte); }
+  .status { font-size: var(--t-pequeno); font-weight: var(--peso-forte); border-radius: 999px; padding: var(--e-1) var(--e-3); white-space: nowrap; }
+  .status.jogo { background: var(--jogo-fundo); color: var(--jogo-texto); }
+  .status.aula { background: var(--aula-fundo); color: var(--aula-texto); }
+  .status.reserva { background: var(--reserva-fundo); color: var(--reserva-texto); border: 2px dashed var(--reserva-borda); }
+
+  /* Painel de ajustes de leitura */
+  dialog { margin: auto; border: none; border-radius: var(--raio-grande); padding: var(--e-5) var(--e-4); width: min(30em, 92vw);
+           background: var(--superficie); color: var(--texto); }
+  dialog::backdrop { background: rgb(0 0 0 / 0.45); }
+  dialog h2 { margin-top: 0; }
+  fieldset { border: none; margin-bottom: var(--e-5); }
+  legend { font-weight: var(--peso-forte); margin-bottom: var(--e-2); }
+  .opcoes { display: flex; gap: var(--e-2); flex-wrap: wrap; }
+  .opcoes label { flex: 1 1 6em; }
+  .opcoes input { position: absolute; opacity: 0; }
+  .opcoes span { display: flex; align-items: center; justify-content: center; min-height: var(--alvo-toque);
+                 border: 2px solid var(--borda); border-radius: var(--raio); padding: var(--e-2); cursor: pointer; text-align: center; }
+  .opcoes input:checked + span { border-color: var(--marca); background: var(--aula-fundo); color: var(--aula-texto); font-weight: var(--peso-forte); }
+  .opcoes input:focus-visible + span { outline: 3px solid var(--foco); outline-offset: 2px; }
+  .fechar { width: 100%; min-height: var(--alvo-toque); border: none; border-radius: var(--raio); background: var(--marca);
+            color: var(--sobre-marca); font-weight: var(--peso-forte); cursor: pointer; }
+  .exemplo { font-size: var(--t-pequeno); color: var(--texto-suave); text-align: center; margin-top: var(--e-5); padding: 0 var(--e-4); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topo">
+    <div>
+      <div class="clube">Sociedade Harmonia de Tênis</div>
+      <div class="atualizado" id="atualizado"></div>
+    </div>
+    <button class="botao-leitura" id="abrir-ajustes" aria-haspopup="dialog">Aa Leitura</button>
+  </header>
+
+  <main>
+    <div class="resposta" role="status">
+      <div class="faixa" aria-hidden="true"></div>
+      <div class="pergunta">Se você chegar agora, a espera é de cerca de</div>
+      <div class="numero" id="espera-agora"></div>
+      <div class="apoio" id="apoio"></div>
+    </div>
+
+    <section aria-labelledby="t-fila">
+      <h2 id="t-fila">Lista de espera</h2>
+      <div id="fila"></div>
+    </section>
+
+    <section aria-labelledby="t-quadras">
+      <h2 id="t-quadras">Quadras</h2>
+      <div id="quadras"></div>
+    </section>
+
+    <section aria-labelledby="t-agenda">
+      <h2 id="t-agenda">Aulas e reservas hoje</h2>
+      <div id="agenda"></div>
+    </section>
+  </main>
+  <p class="exemplo">Protótipo com dados de exemplo.</p>
+</div>
+
+<dialog id="ajustes" aria-labelledby="t-ajustes">
+  <h2 id="t-ajustes">Ajustes de leitura</h2>
+  <fieldset>
+    <legend>Tamanho da letra</legend>
+    <div class="opcoes">
+      <label><input type="radio" name="texto" value="normal"><span>Normal</span></label>
+      <label><input type="radio" name="texto" value="grande"><span>Grande</span></label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Aparência</legend>
+    <div class="opcoes">
+      <label><input type="radio" name="tema" value="auto"><span>Igual ao celular</span></label>
+      <label><input type="radio" name="tema" value="claro"><span>Clara</span></label>
+      <label><input type="radio" name="tema" value="escuro"><span>Escura</span></label>
+    </div>
+  </fieldset>
+  <button class="fechar" id="fechar-ajustes">Pronto</button>
+</dialog>
+
+<script>
+// ---------- Dados de exemplo (inventados). Agora = 10:00. ----------
+const AGORA = "10:00";
+const DURACAO_DO_JOGO = 60; // minutos, regra do clube
+const quadras = [
+  { n: 1, tipo: "jogo", quem: "Ana Souza e Marcos Lima", inicio: "09:10" },
+  { n: 2, tipo: "jogo", quem: "Beatriz Rocha e Carla Dias", inicio: "09:20" },
+  { n: 3, tipo: "aula", quem: "Aula com o Prof. Ricardo", inicio: "09:00", fim: "11:00" },
+  { n: 4, tipo: "reserva", quem: "Torneio interno", inicio: "10:00", fim: "12:00" },
+  { n: 5, tipo: "jogo", quem: "Paulo Mendes e João Alves", inicio: "09:45" },
+  { n: 6, tipo: "jogo", quem: "Fernanda Costa e Luísa Prado", inicio: "09:30" },
+  { n: 7, tipo: "jogo", quem: "Rafael Nunes e Pedro Gomes", inicio: "09:05" },
+  { n: 8, tipo: "jogo", quem: "Helena Martins e Sofia Ramos", inicio: "09:50" },
+  { n: 9, tipo: "jogo", quem: "Gustavo Pinto e Tiago Reis", inicio: "09:40" },
+];
+const fila = [
+  { quem: "Marina Lopes e Clara Vidal", chegou: "09:48" },
+  { quem: "Eduardo Faria e Felipe Cruz", chegou: "09:52" },
+  { quem: "Laura Teles e Isabel Moura", chegou: "09:55" },
+  { quem: "Bruno Sales e André Kato", chegou: "09:58" },
+];
+const agenda = [
+  { de: "09:00", ate: "11:00", quadra: "Quadra 3", oque: "Aula com o Prof. Ricardo" },
+  { de: "10:00", ate: "12:00", quadra: "Quadra 4", oque: "Torneio interno" },
+  { de: "17:00", ate: "19:00", quadra: "Quadras 3 e 4", oque: "Escolinha infantil" },
+];
+
+// ---------- Regra da espera (mesma lógica de scr/espera.py, estendida à fila) ----------
+const min = h => { const [a, b] = h.split(":").map(Number); return a * 60 + b; };
+const hora = m => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+const fimDa = q => q.fim ? min(q.fim) : min(q.inicio) + DURACAO_DO_JOGO;
+
+// Cada grupo da fila fica com a próxima quadra a liberar; essa quadra volta a liberar 1 hora depois.
+function esperas(qtdGrupos) {
+  const liberacoes = quadras.map(fimDa).sort((a, b) => a - b);
+  const resultado = [];
+  for (let i = 0; i < qtdGrupos; i++) {
+    const proxima = liberacoes.shift();
+    resultado.push(Math.max(proxima - min(AGORA), 0));
+    const entrada = Math.max(proxima, min(AGORA));
+    liberacoes.push(entrada + DURACAO_DO_JOGO);
+    liberacoes.sort((a, b) => a - b);
+  }
+  return resultado;
+}
+
+// ---------- Tela ----------
+const el = (tag, cls, texto) => { const e = document.createElement(tag); if (cls) e.className = cls; if (texto != null) e.textContent = texto; return e; };
+const rotulo = { jogo: "Em jogo", aula: "Aula", reserva: "Reservada" };
+const minutos = m => m === 0 ? "Agora" : m === 1 ? "1 minuto" : `${m} minutos`;
+
+const todas = esperas(fila.length + 1);
+document.getElementById("atualizado").textContent = `Atualizado às ${AGORA}`;
+const esperaAgora = todas[fila.length];
+if (esperaAgora === 0) document.querySelector(".pergunta").textContent = "Se você chegar agora";
+document.getElementById("espera-agora").textContent = esperaAgora === 0 ? "Quadra livre" : minutos(esperaAgora);
+document.getElementById("apoio").textContent =
+  fila.length === 0 ? "Ninguém na fila" : `${fila.length} ${fila.length === 1 ? "grupo" : "grupos"} na fila na sua frente`;
+
+const caixaFila = document.getElementById("fila");
+fila.forEach((g, i) => {
+  const c = el("div", "cartao"), l = el("div", "linha-fila");
+  const n = el("div", "nomes", g.quem);
+  n.append(el("div", "detalhe", `Chegou às ${g.chegou}`), el("div", "espera", `Espera: ${minutos(todas[i])}`));
+  l.append(el("div", "posicao", `${i + 1}º`), n);
+  c.append(l); caixaFila.append(c);
+});
+
+const caixaQuadras = document.getElementById("quadras");
+quadras.forEach(q => {
+  const c = el("div", "cartao"), l = el("div", "linha");
+  l.append(el("div", "quadra", `Quadra ${q.n}`), el("span", `status ${q.tipo}`, rotulo[q.tipo]));
+  const n = el("div", "nomes", q.quem); n.style.marginTop = "var(--e-2)";
+  const d = q.tipo === "jogo" ? `Entrou às ${q.inicio} · sai às ${hora(fimDa(q))}` : `Das ${q.inicio} às ${q.fim}`;
+  c.append(l, n, el("div", "detalhe", d)); caixaQuadras.append(c);
+});
+
+const caixaAgenda = document.getElementById("agenda");
+agenda.forEach(a => {
+  const c = el("div", "cartao");
+  c.append(el("div", "nomes", a.oque), el("div", "detalhe", `${a.quadra} · das ${a.de} às ${a.ate}`));
+  caixaAgenda.append(c);
+});
+
+// ---------- Ajustes de leitura (salvos no aparelho) ----------
+const raiz = document.documentElement, dialogo = document.getElementById("ajustes");
+const prefs = () => JSON.parse(localStorage.getItem("harmonia-leitura") || "{}");
+function aplicar(p) {
+  if (p.texto === "grande") raiz.dataset.texto = "grande"; else delete raiz.dataset.texto;
+  if (p.tema === "claro" || p.tema === "escuro") raiz.dataset.tema = p.tema; else delete raiz.dataset.tema;
+  localStorage.setItem("harmonia-leitura", JSON.stringify(p));
+}
+document.getElementById("abrir-ajustes").addEventListener("click", () => {
+  const p = prefs();
+  dialogo.querySelector(`[name=texto][value=${p.texto || "normal"}]`).checked = true;
+  dialogo.querySelector(`[name=tema][value=${p.tema || "auto"}]`).checked = true;
+  dialogo.showModal();
+});
+dialogo.addEventListener("change", () => aplicar({
+  texto: dialogo.querySelector("[name=texto]:checked").value,
+  tema: dialogo.querySelector("[name=tema]:checked").value,
+}));
+document.getElementById("fechar-ajustes").addEventListener("click", () => dialogo.close());
+</script>
+</body>
+</html>

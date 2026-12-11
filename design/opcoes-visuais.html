@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harmonia Quadras · Opções visuais</title>
+<!-- Mockup estático. Fonte Jost: a mais próxima da tipografia do site do clube (a confirmar). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Jost", system-ui, sans-serif; background: #d9d5cf; color: #333; padding: 32px 16px; }
+  .intro { max-width: 1240px; margin: 0 auto 28px; }
+  .intro h1 { font-weight: 400; font-size: 22px; }
+  .intro p { font-weight: 300; margin-top: 6px; }
+  .options { display: flex; gap: 32px; flex-wrap: wrap; justify-content: center; }
+  .option { width: 390px; }
+  .option > h2 { font-weight: 500; font-size: 16px; margin-bottom: 4px; }
+  .option > p { font-weight: 300; font-size: 14px; margin-bottom: 12px; min-height: 40px; }
+  .phone { height: 800px; overflow-y: auto; border-radius: 28px; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+  .muted { opacity: .7; }
+
+  /* ---------- A · Clube clássico ---------- */
+  .a { background: #f1eeea; color: #333; }
+  .a header { background: #f7f7f7; padding: 20px 22px; display: flex; align-items: center; gap: 10px; }
+  .a .logo { width: 34px; height: 34px; border: 1.5px solid #222; border-radius: 50%; display: grid; place-items: center; font-size: 12px; }
+  .a .brand { font-size: 10px; letter-spacing: .14em; line-height: 1.25; }
+  .a .hero { background: #24563f; color: #fff; padding: 26px 22px; }
+  .a .hero .big { font-size: 40px; font-weight: 300; line-height: 1.1; }
+  .a .hero .small { font-weight: 300; margin-top: 6px; }
+  .a section { padding: 22px; }
+  .a h3 { font-weight: 400; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: #24563f; margin-bottom: 12px; }
+  .a .row { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 0; border-bottom: 1px solid #d8d2ca; }
+  .a .row .who { font-weight: 400; }
+  .a .row .meta { font-weight: 300; font-size: 13px; }
+  .a .num { font-weight: 300; font-size: 22px; width: 40px; color: #e07b4c; }
+  .a .tag { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #e07b4c; }
+  .a .wait { font-size: 20px; font-weight: 300; color: #24563f; white-space: nowrap; }
+
+  /* ---------- B · Clube em grade ---------- */
+  .b { background: #f1eeea; color: #2b2b2b; }
+  .b header { background: #24563f; color: #fff; padding: 22px 20px 26px; border-radius: 0 0 26px 26px; }
+  .b header .brand { font-size: 10px; letter-spacing: .16em; opacity: .8; }
+  .b header .title { font-size: 28px; font-weight: 300; margin-top: 10px; }
+  .b .pills { display: flex; gap: 8px; margin-top: 16px; }
+  .b .pill { background: rgba(255,255,255,.14); border-radius: 999px; padding: 8px 14px; font-size: 13px; }
+  .b .pill b { font-weight: 500; }
+  .b section { padding: 20px; }
+  .b h3 { font-weight: 500; font-size: 15px; margin-bottom: 12px; }
+  .b .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .b .court { border-radius: 16px; padding: 12px; min-height: 92px; display: flex; flex-direction: column; justify-content: space-between; }
+  .b .court .n { font-size: 22px; font-weight: 300; }
+  .b .court .s { font-size: 12px; line-height: 1.3; }
+  .b .court.jogo { background: #e07b4c; color: #fff; }
+  .b .court.aula { background: #24563f; color: #fff; }
+  .b .court.reserva { background: #fff; border: 1.5px dashed #24563f; color: #24563f; }
+  .b .legend { display: flex; gap: 14px; font-size: 12px; margin-top: 10px; }
+  .b .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .b .card { background: #fff; border-radius: 16px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .b .card .pos { width: 30px; height: 30px; border-radius: 50%; background: #f1eeea; display: grid; place-items: center; font-size: 13px; margin-right: 12px; }
+  .b .card .left { display: flex; align-items: center; }
+  .b .card .sub { font-size: 12px; opacity: .65; }
+  .b .card .wait { font-size: 18px; color: #24563f; font-weight: 500; white-space: nowrap; }
+
+  /* ---------- C · Noturno ---------- */
+  .c { background: #0f2219; color: #efe9e1; }
+  .c header { padding: 24px 20px 8px; }
+  .c header .brand { font-size: 10px; letter-spacing: .16em; opacity: .6; }
+  .c header .title { font-size: 30px; font-weight: 300; margin-top: 8px; }
+  .c .stat { margin: 16px 20px; background: #e07b4c; color: #1b120c; border-radius: 22px; padding: 18px 20px; }
+  .c .stat .big { font-size: 34px; font-weight: 400; }
+  .c .stat .small { font-size: 13px; }
+  .c section { padding: 8px 20px 18px; }
+  .c h3 { font-weight: 400; font-size: 14px; opacity: .75; margin: 10px 0 10px; }
+  .c .card { background: #1b3a2b; border-radius: 18px; padding: 14px 16px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .c .card .n { font-size: 20px; font-weight: 300; width: 34px; color: #e07b4c; }
+  .c .card .left { display: flex; align-items: center; gap: 6px; }
+  .c .card .sub { font-size: 12px; opacity: .6; }
+  .c .card .right { text-align: right; font-size: 13px; }
+  .c .badge { font-size: 11px; border: 1px solid #e07b4c; color: #e07b4c; border-radius: 999px; padding: 3px 9px; }
+  .c .wait { font-size: 18px; color: #e07b4c; white-space: nowrap; }
+
+  /* ---------- D · Fácil de ler (sócios mais velhos) ----------
+     Regras: texto mínimo 17px, corpo 19px, peso 400+, contraste >= 4.5:1,
+     status sempre com palavra (nunca só cor), frases completas, uma coluna. */
+  .d { background: #f7f4ef; color: #1f1f1f; font-size: 19px; font-weight: 400; }
+  .d header { background: #fff; padding: 20px 22px; border-bottom: 1px solid #ddd5ca; }
+  .d header .brand { font-size: 17px; font-weight: 500; color: #24563f; }
+  .d header .upd { font-size: 17px; color: #4a4a4a; margin-top: 2px; }
+  .d .answer { margin: 18px; background: #24563f; color: #fff; border-radius: 20px; padding: 22px; }
+  .d .answer .q { font-size: 19px; }
+  .d .answer .big { font-size: 40px; font-weight: 500; line-height: 1.15; margin: 4px 0 6px; }
+  .d .answer .sub { font-size: 18px; }
+  .d section { padding: 6px 18px 18px; }
+  .d h3 { font-size: 24px; font-weight: 500; color: #24563f; margin: 14px 4px 12px; }
+  .d .card { background: #fff; border: 1px solid #ddd5ca; border-radius: 16px; padding: 16px 18px; margin-bottom: 10px; }
+  .d .line { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .d .pos { font-size: 28px; font-weight: 500; color: #24563f; min-width: 44px; }
+  .d .names { font-size: 19px; line-height: 1.35; flex: 1; }
+  .d .detail { font-size: 17px; color: #4a4a4a; margin-top: 4px; }
+  .d .wait { font-size: 20px; font-weight: 500; color: #1f1f1f; text-align: right; white-space: nowrap; }
+  .d .status { display: inline-block; font-size: 17px; font-weight: 500; border-radius: 999px; padding: 4px 12px; }
+  .d .status.jogo { background: #fbe3d7; color: #8f3d17; }
+  .d .status.aula { background: #dcebe2; color: #1d4a35; }
+  .d .status.reserva { background: #ece8e1; color: #3d3d3d; border: 1.5px dashed #6b6b6b; }
+  .d .cname { font-size: 22px; font-weight: 500; }
+  .d .refresh { display: block; margin: 4px 18px 24px; height: 56px; width: calc(100% - 36px); border: 2px solid #24563f; background: #fff; color: #24563f; border-radius: 14px; font: inherit; font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Harmonia Quadras · quatro direções visuais</h1>
+  <p>Mesmos dados nas quatro telas, simulando 10:00 com as 9 quadras ocupadas e 4 grupos na fila. Escolha uma direção ou misture partes.</p>
+</div>
+<div class="options">
+  <div class="option"><h2>D · Fácil de ler (recomendada)</h2><p>Para sócios mais velhos: letra grande, alto contraste, frases completas, status escrito (não só cor), uma coluna.</p><div class="phone d" id="d"></div></div>
+  <div class="option"><h2>A · Clube clássico</h2><p>Fiel ao site: creme, faixa verde, terracota como destaque, listas com linhas finas.</p><div class="phone a" id="a"></div></div>
+  <div class="option"><h2>B · Clube em grade</h2><p>Cores do clube com a grade de quadras e os cartões do app de referência.</p><div class="phone b" id="b"></div></div>
+  <div class="option"><h2>C · Noturno</h2><p>Estrutura do app de referência (fundo escuro), trocando o verde-limão pela terracota do saibro.</p><div class="phone c" id="c"></div></div>
+</div>
+
+<script>
+// Dados de exemplo (inventados). Agora = 10:00.
+const quadras = [
+  { n: 1, tipo: "jogo", quem: "Ana Souza e Marcos Lima", entrou: "09:10", sai: "10:10" },
+  { n: 2, tipo: "jogo", quem: "Beatriz Rocha e Carla Dias", entrou: "09:20", sai: "10:20" },
+  { n: 3, tipo: "aula", quem: "Aula · Prof. Ricardo", entrou: "09:00", sai: "11:00" },
+  { n: 4, tipo: "reserva", quem: "Reservada · Torneio interno", entrou: "10:00", sai: "12:00" },
+  { n: 5, tipo: "jogo", quem: "Paulo Mendes e João Alves", entrou: "09:45", sai: "10:45" },
+  { n: 6, tipo: "jogo", quem: "Fernanda Costa e Luísa Prado", entrou: "09:30", sai: "10:30" },
+  { n: 7, tipo: "jogo", quem: "Rafael Nunes e Pedro Gomes", entrou: "09:05", sai: "10:05" },
+  { n: 8, tipo: "jogo", quem: "Helena Martins e Sofia Ramos", entrou: "09:50", sai: "10:50" },
+  { n: 9, tipo: "jogo", quem: "Gustavo Pinto e Tiago Reis", entrou: "09:40", sai: "10:40" },
+];
+// Espera = posição na fila ↔ n-ésima saída prevista (10:05, 10:10, 10:20, 10:30).
+const fila = [
+  { quem: "Marina Lopes e Clara Vidal", chegou: "09:48", espera: 5, quadra: 7 },
+  { quem: "Eduardo Faria e Felipe Cruz", chegou: "09:52", espera: 10, quadra: 1 },
+  { quem: "Laura Teles e Isabel Moura", chegou: "09:55", espera: 20, quadra: 2 },
+  { quem: "Bruno Sales e André Kato", chegou: "09:58", espera: 30, quadra: 6 },
+];
+const agenda = [
+  { hora: "09:00–11:00", quadra: 3, oque: "Aula · Prof. Ricardo" },
+  { hora: "10:00–12:00", quadra: 4, oque: "Reserva · Torneio interno" },
+  { hora: "17:00–19:00", quadra: "3 e 4", oque: "Escolinha infantil" },
+];
+const label = { jogo: "Em jogo", aula: "Aula", reserva: "Reservada" };
+
+// D
+const statusTexto = { jogo: "Em jogo", aula: "Aula", reserva: "Reservada" };
+document.getElementById("d").innerHTML = `
+  <header><div class="brand">Sociedade Harmonia de Tênis</div><div class="upd">Quadras · atualizado às 10:00</div></header>
+  <div class="answer"><div class="q">Se você chegar agora, a espera é de cerca de</div>
+    <div class="big">40 minutos</div><div class="sub">${fila.length} grupos na fila na sua frente</div></div>
+  <section><h3>Lista de espera</h3>
+    ${fila.map((f, i) => `<div class="card"><div class="line"><div class="pos">${i + 1}º</div><div class="names">${f.quem}<div class="detail">Chegou às ${f.chegou}</div></div><div class="wait">${f.espera} minutos</div></div></div>`).join("")}
+  </section>
+  <section><h3>Quadras</h3>
+    ${quadras.map(q => `<div class="card"><div class="line"><div class="cname">Quadra ${q.n}</div><span class="status ${q.tipo}">${statusTexto[q.tipo]}</span></div>
+      <div class="names" style="margin-top:8px">${q.quem}</div>
+      <div class="detail">${q.tipo === "jogo" ? `Entrou às ${q.entrou} · sai às ${q.sai}` : `Das ${q.entrou} às ${q.sai}`}</div></div>`).join("")}
+  </section>
+  <section><h3>Aulas e reservas hoje</h3>
+    ${agenda.map(g => `<div class="card"><div class="names">${g.oque}</div><div class="detail">Quadra ${g.quadra} · ${g.hora.replace("–", " às ")}</div></div>`).join("")}
+  </section>
+  <button class="refresh">Atualizar</button>`;
+
+// A
+document.getElementById("a").innerHTML = `
+  <header><div class="logo">SH</div><div class="brand">SOCIEDADE<br>HARMONIA<br>DE TÊNIS</div></header>
+  <div class="hero"><div class="small">Fila de espera agora</div><div class="big">${fila.length} grupos</div>
+    <div class="small">Próxima quadra libera em 5 min · atualizado às 10:00</div></div>
+  <section><h3>Lista de espera</h3>
+    ${fila.map((f, i) => `<div class="row"><div><div class="who">${i + 1}º · ${f.quem}</div><div class="meta muted">chegou às ${f.chegou}</div></div><div class="wait">${f.espera} min</div></div>`).join("")}
+  </section>
+  <section><h3>Quadras</h3>
+    ${quadras.map(q => `<div class="row"><div class="num">${q.n}</div><div style="flex:1"><div class="who">${q.quem}</div><div class="meta muted">${q.entrou} → ${q.sai}</div></div>${q.tipo !== "jogo" ? `<span class="tag">${label[q.tipo]}</span>` : ""}</div>`).join("")}
+  </section>
+  <section><h3>Aulas e reservas hoje</h3>
+    ${agenda.map(g => `<div class="row"><div><div class="who">${g.oque}</div><div class="meta muted">Quadra ${g.quadra}</div></div><div class="meta">${g.hora}</div></div>`).join("")}
+  </section>`;
+
+// B
+document.getElementById("b").innerHTML = `
+  <header><div class="brand">SOCIEDADE HARMONIA DE TÊNIS</div><div class="title">Quadras agora</div>
+    <div class="pills"><div class="pill"><b>${fila.length}</b> na fila</div><div class="pill">próxima em <b>5 min</b></div></div></header>
+  <section><h3>Quadras</h3><div class="grid">
+    ${quadras.map(q => `<div class="court ${q.tipo}"><div class="n">${q.n}</div><div class="s">${q.tipo === "jogo" ? `sai ${q.sai}` : `${label[q.tipo]}<br>até ${q.sai}`}</div></div>`).join("")}
+    </div>
+    <div class="legend"><span><i style="background:#e07b4c"></i>Em jogo</span><span><i style="background:#24563f"></i>Aula</span><span><i style="border:1.5px dashed #24563f"></i>Reservada</span></div>
+  </section>
+  <section><h3>Lista de espera</h3>
+    ${fila.map((f, i) => `<div class="card"><div class="left"><div class="pos">${i + 1}</div><div><div>${f.quem}</div><div class="sub">chegou ${f.chegou} · quadra ${f.quadra}</div></div></div><div class="wait">${f.espera} min</div></div>`).join("")}
+  </section>
+  <section><h3>Quem está jogando</h3>
+    ${quadras.filter(q => q.tipo === "jogo").map(q => `<div class="card"><div class="left"><div class="pos">${q.n}</div><div><div>${q.quem}</div><div class="sub">entrou ${q.entrou} · sai ${q.sai}</div></div></div></div>`).join("")}
+  </section>
+  <section><h3>Aulas e reservas hoje</h3>
+    ${agenda.map(g => `<div class="card"><div><div>${g.oque}</div><div class="sub">Quadra ${g.quadra}</div></div><div class="sub">${g.hora}</div></div>`).join("")}
+  </section>`;
+
+// C
+document.getElementById("c").innerHTML = `
+  <header><div class="brand">SOCIEDADE HARMONIA DE TÊNIS</div><div class="title">Quadras</div></header>
+  <div class="stat"><div class="small">Se você entrar na fila agora</div><div class="big">≈ 40 min</div><div class="small">${fila.length} grupos à frente · próxima quadra libera às 10:05</div></div>
+  <section><h3>Lista de espera</h3>
+    ${fila.map((f, i) => `<div class="card"><div class="left"><div class="n">${i + 1}</div><div><div>${f.quem}</div><div class="sub">chegou ${f.chegou}</div></div></div><div class="wait">${f.espera} min</div></div>`).join("")}
+  </section>
+  <section><h3>Quadras</h3>
+    ${quadras.map(q => `<div class="card"><div class="left"><div class="n">${q.n}</div><div><div>${q.quem}</div><div class="sub">${q.entrou} → ${q.sai}</div></div></div><div class="right">${q.tipo !== "jogo" ? `<span class="badge">${label[q.tipo]}</span>` : ""}</div></div>`).join("")}
+  </section>
+  <section><h3>Aulas e reservas hoje</h3>
+    ${agenda.map(g => `<div class="card"><div><div>${g.oque}</div><div class="sub">Quadra ${g.quadra}</div></div><div class="right">${g.hora}</div></div>`).join("")}
+  </section>`;
+</script>
+</body>
+</html>

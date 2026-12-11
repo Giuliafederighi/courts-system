@@ -1,0 +1,14 @@
+# Material local do clube e notas internas: não versionar
+NP*.pdf
+NOTAS-INTERNAS.md
+IMG_*.png
+image.png
+image copy.png
+
+# Ferramentas locais
+.playwright-mcp/
+.mypy_cache/
+__pycache__/
+.venv/
+.env
+.DS_Store

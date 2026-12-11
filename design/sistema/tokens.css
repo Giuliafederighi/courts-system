@@ -1,0 +1,102 @@
+/*
+ * Sistema de design · Sociedade Harmonia de Tênis (proposta)
+ *
+ * Fonte única de cores, tipografia e espaçamentos. Toda tela importa este arquivo,
+ * para que a fila e as demais telas do app sigam as mesmas regras.
+ *
+ * Tamanho de letra em três camadas:
+ *   1. iPhone: a raiz segue o "Tamanho do Texto" dos Ajustes (-apple-system-body).
+ *   2. Demais aparelhos: a raiz segue o tamanho padrão do navegador (100%).
+ *   3. Botão "Letra grande" no app: multiplica tudo por --escala.
+ * Por isso os tamanhos internos usam `em` (relativos ao body) e nunca `px`.
+ */
+
+:root {
+  --escala: 1;
+
+  /* Tipografia (a confirmar com o manual de marca do clube) */
+  --fonte: "Jost", -apple-system, "Segoe UI", Roboto, sans-serif;
+  --peso-normal: 400;
+  --peso-forte: 500;
+
+  /* Escala de tipo, relativa ao corpo do texto */
+  --t-pequeno: 0.9em;   /* mínimo permitido: detalhes, horários */
+  --t-corpo: 1em;
+  --t-destaque: 1.15em; /* nomes de quadra, tempos de espera */
+  --t-titulo: 1.3em;    /* títulos de seção */
+  --t-numero: 2.1em;    /* o número principal da tela */
+
+  /* Espaços e formas */
+  --e-1: 0.25em; --e-2: 0.5em; --e-3: 0.75em; --e-4: 1em; --e-5: 1.5em; --e-6: 2em;
+  --raio: 0.9em;
+  --raio-grande: 1.2em;
+  --alvo-toque: 2.75em; /* cerca de 48px: área mínima para tocar */
+
+  /* Cores · modo claro (contraste medido >= 4.5:1 para todo texto) */
+  --fundo: #f4f1ec;          /* creme do site */
+  --superficie: #ffffff;
+  --borda: #ddd5ca;
+  --texto: #1e1e1e;
+  --texto-suave: #4d4a45;
+  --marca: #24563f;          /* verde institucional */
+  --sobre-marca: #ffffff;
+  --saibro: #e07b4c;         /* terracota: só decorativo, nunca texto sobre branco */
+  --saibro-texto: #9a4520;   /* terracota escurecida para texto */
+  --jogo-fundo: #fbe3d7;  --jogo-texto: #8f3d17;
+  --aula-fundo: #dcebe2;  --aula-texto: #1d4a35;
+  --reserva-fundo: #ece8e1; --reserva-texto: #3d3d3d; --reserva-borda: #6b6b6b;
+  --foco: #1e5bd8;
+}
+
+/* Modo escuro: segue o sistema, a menos que a pessoa escolha manualmente */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) {
+    --fundo: #0f1a15; --superficie: #18261f; --borda: #2e4136;
+    --texto: #f2eee8; --texto-suave: #c2bbb0;
+    --marca: #327555; --sobre-marca: #ffffff;
+    --saibro: #e9906a; --saibro-texto: #f0a585;
+    --jogo-fundo: #3a2116; --jogo-texto: #f3b393;
+    --aula-fundo: #173326; --aula-texto: #a6d8bb;
+    --reserva-fundo: #26241f; --reserva-texto: #ddd7cc; --reserva-borda: #a39b8e;
+    --foco: #8db4ff;
+  }
+}
+:root[data-tema="escuro"] {
+  --fundo: #0f1a15; --superficie: #18261f; --borda: #2e4136;
+  --texto: #f2eee8; --texto-suave: #c2bbb0;
+  --marca: #327555; --sobre-marca: #ffffff;
+  --saibro: #e9906a; --saibro-texto: #f0a585;
+  --jogo-fundo: #3a2116; --jogo-texto: #f3b393;
+  --aula-fundo: #173326; --aula-texto: #a6d8bb;
+  --reserva-fundo: #26241f; --reserva-texto: #ddd7cc; --reserva-borda: #a39b8e;
+  --foco: #8db4ff;
+}
+
+/* Mais contraste quando o sistema pedir */
+@media (prefers-contrast: more) {
+  :root { --texto-suave: var(--texto); --borda: var(--texto-suave); }
+}
+
+/* Letra grande escolhida no app */
+:root[data-texto="grande"] { --escala: 1.3; }
+
+/* Base */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 100%; -webkit-text-size-adjust: 100%; }
+@supports (font: -apple-system-body) {
+  html { font: -apple-system-body; }
+}
+body {
+  font-family: var(--fonte);
+  font-weight: var(--peso-normal);
+  font-size: calc(1.125em * var(--escala));
+  line-height: 1.4;
+  background: var(--fundo);
+  color: var(--texto);
+}
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
