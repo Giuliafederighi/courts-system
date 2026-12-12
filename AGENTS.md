@@ -11,12 +11,18 @@ Duas frentes:
 
 ## Estrutura atual
 - `src/harmonia/rules.py`: regra da fila em Python (saída prevista, liberação das quadras, espera por posição e de quem chega agora). Funções puras.
-- `tests/test_rules.py`: 37 testes da regra (pytest).
-- `pyproject.toml`: configuração do projeto, do pytest e do ruff. Dependências de produção: nenhuma.
+- `src/harmonia/store.py`: estado em memória (quadras e fila), alterado só pelo responsável. Lock para requisições simultâneas.
+- `src/harmonia/status.py`: monta o que o associado vê, a partir do estado e da regra.
+- `src/harmonia/api.py`: FastAPI. `GET /api/status` (público no piloto); `/api/staff/...` exige o cabeçalho `X-Staff-Token` igual à variável `STAFF_TOKEN`. Serve `/` (associado), `/staff` (responsável) e `/static/sistema` (tokens).
+- `src/harmonia/web/`: `member.html` e `staff.html`, em HTML e JS puros, sem build.
+- `tests/test_rules.py` (37) e `tests/test_api.py` (16): pytest.
+- `README.md` (inglês, público) e `.env.example`.
+- `pyproject.toml`: configuração do projeto, do pytest e do ruff.
+- `requirements.txt`: produção, fastapi 0.167.0 e uvicorn 0.56.0 (aprovadas pela Giu).
 - `requirements-dev.txt`: ferramentas de desenvolvimento com versão fixada.
 - `scr/espera.py`: primeira regra de espera (Python), escrita pela Giu. A pasta deveria se chamar `src`; o nome ainda não foi corrigido.
 - `design/sistema/tokens.css`: sistema de design (cores, tipografia, espaços, modo claro/escuro, letra grande).
-- `design/prototipo-fila/index.html`: protótipo interativo da fila (aprovado como base visual), estático, com dados de exemplo. Ainda usa uma cópia antiga da regra em JavaScript (1h para tudo, 9 quadras); deve passar a ler a API no passo 2.
+- `design/prototipo-fila/index.html`: protótipo estático que originou a tela do associado. Fica como referência de design e ainda usa uma cópia antiga da regra em JavaScript; a tela real é `src/harmonia/web/member.html`.
 - `design/opcoes-visuais.html`: quatro direções visuais exploradas (A–D). A D originou o sistema atual.
 - Prints do Meu Harmonia e referências (`IMG_*.png`, `image*.png`): fora do Git, porque contêm dados pessoais.
 - `NOTAS-INTERNAS.md` e documentos do clube (`NP*.pdf`): só locais, fora do Git.
@@ -24,12 +30,13 @@ Duas frentes:
 - Git: repositório público `courts-system` no GitHub. Trabalho do passo 2 na branch `feat/queue-api`. Commits com o e-mail noreply do GitHub (configuração local do repositório).
 
 ## Comandos
-- Preparar o ambiente (uma vez): `python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt`
+- Preparar o ambiente (uma vez): `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt -r requirements-dev.txt`
+- Rodar o app: `STAFF_TOKEN=um-codigo .venv/bin/uvicorn harmonia.api:app --app-dir src --reload` → http://127.0.0.1:8000 e /staff
 - Testes: `.venv/bin/pytest`
 - Lint e formatação: `.venv/bin/ruff check . && .venv/bin/ruff format --check .`
 - Regra antiga da Giu: `python3 scr/espera.py`
 - Ver o protótipo: abrir `design/prototipo-fila/index.html` no navegador.
-- Ainda não há API nem build.
+- Sem etapa de build: as telas são HTML servidas pela API.
 
 ## Decisões duráveis
 - Regras do clube: Fila Única só de manhã. Dias úteis das 6h30 às 12h, quadras 1–9. Fins de semana e feriados das 7h30 às 14h, quadras 1–7, última entrada às 13h. Tempo de quadra: 1h nos dias úteis; no fim de semana, 1h simples e 1h30 duplas. Das 12h às 18h vale a ordem de chegada (sem estimativa; a tela mostra só a ocupação). À noite, reserva pelo Meu Harmonia. Quadra interditada (chuva ou raios) fica fora da estimativa.
@@ -68,13 +75,15 @@ Duas frentes:
 - Sem segredos no repositório; variáveis em `.env.example`.
 
 ## Última verificação (2026-12-11)
-- `pytest`: 37 passed. `ruff check` e `ruff format --check`: sem problemas.
+- `pytest`: 53 passed (37 regra + 16 API). `ruff check` e `ruff format --check`: sem problemas. Aviso conhecido: o Starlette marca o uso do `httpx` no TestClient como obsoleto; não afeta os testes.
+- Ponta a ponta com o servidor real (uvicorn): 401 sem código, 201 ao criar, 422 para grupo de 3, 409 para quadra ocupada, 404 para quadra 10. Telas do associado e do responsável testadas a 390px: login, "Colocar na quadra" tirando o grupo da fila e aviso de interdição.
 - Testes de mutação manuais: remover "quadra atrasada é ocupada agora", trocar duplas de fim de semana para 1h e desligar a última entrada fazem falhar exatamente os testes correspondentes.
 - Protótipo da fila testado num celular simulado (390px): esperas 5/10/20/30 min e 40 min para quem chega agora; modo claro, modo escuro e letra grande sem estouro de largura; nenhum erro no console.
 - Contraste de todos os pares de texto no claro e no escuro: ≥ 4,5:1.
 
 ## Próximo passo
-- Passo 2: API (FastAPI + uvicorn, dependências de produção, precisam de OK) e tela do responsável, com dados em memória.
+- Passo 2 concluído na branch `feat/queue-api` (API, tela do associado ligada à API, painel do responsável, dados em memória).
+- Passo 3: banco Postgres (Neon) e deploy (Render), que precisam de contas e OK; login de associado depende da integração com o app do clube.
 - Em paralelo: telas da proposta visual (Início, Agendar, Fila) usando `design/sistema/tokens.css`.
 
 ## Tooling

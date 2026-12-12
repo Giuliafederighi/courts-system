@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Painel do responsável · Quadras</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/sistema/tokens.css">
+<style>
+  .app { max-width: 46em; margin: 0 auto; padding: var(--e-4) var(--e-4) var(--e-6); }
+  h1 { font-size: var(--t-titulo); font-weight: var(--peso-forte); }
+  h2 { font-size: var(--t-titulo); font-weight: var(--peso-forte); margin: var(--e-6) 0 var(--e-3); }
+  .sub { color: var(--texto-suave); font-size: var(--t-pequeno); }
+  .cartao { background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio);
+            padding: var(--e-4); margin-bottom: var(--e-3); }
+  .linha { display: flex; justify-content: space-between; align-items: center; gap: var(--e-3); flex-wrap: wrap; }
+  .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(10em, 1fr)); gap: var(--e-2); }
+  label.campo { display: flex; flex-direction: column; gap: var(--e-1); font-size: var(--t-pequeno); color: var(--texto-suave); }
+  input, select { font: inherit; color: var(--texto); background: var(--fundo); border: 2px solid var(--borda);
+                  border-radius: var(--raio); min-height: var(--alvo-toque); padding: 0 var(--e-3); }
+  button { min-height: var(--alvo-toque); border-radius: var(--raio); padding: 0 var(--e-4); cursor: pointer; font-weight: var(--peso-forte); }
+  .principal { border: none; background: var(--marca); color: var(--sobre-marca); }
+  .secundario { border: 2px solid var(--marca); background: var(--superficie); color: var(--texto); }
+  .acoes { display: flex; gap: var(--e-2); flex-wrap: wrap; margin-top: var(--e-3); }
+  .posicao { font-weight: var(--peso-forte); color: var(--saibro-texto); margin-right: var(--e-2); }
+  .status { font-size: var(--t-pequeno); font-weight: var(--peso-forte); border-radius: 999px; padding: var(--e-1) var(--e-3); }
+  .status.free { border: 2px solid var(--marca); }
+  .status.game { background: var(--jogo-fundo); color: var(--jogo-texto); }
+  .status.lesson { background: var(--aula-fundo); color: var(--aula-texto); }
+  .status.reservation, .status.closed { background: var(--reserva-fundo); color: var(--reserva-texto); border: 2px dashed var(--reserva-borda); }
+  .mensagem { margin-top: var(--e-3); padding: var(--e-3); border-radius: var(--raio); background: var(--jogo-fundo); color: var(--jogo-texto); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>Painel do responsável</h1>
+  <p class="sub" id="agora"></p>
+
+  <form class="cartao" id="entrar">
+    <label class="campo">Código de acesso do responsável
+      <input type="password" id="codigo" autocomplete="current-password" required>
+    </label>
+    <div class="acoes"><button class="principal">Entrar</button></div>
+    <p class="mensagem" id="erro-entrar" hidden></p>
+  </form>
+
+  <div id="painel" hidden>
+    <form class="cartao" id="novo-grupo">
+      <strong>Adicionar grupo à fila</strong>
+      <p class="sub">Simples: 2 nomes. Duplas: 4 nomes. Pelo menos 1 jogador presente.</p>
+      <div class="grade">
+        <label class="campo">Jogador 1 <input name="p" required></label>
+        <label class="campo">Jogador 2 <input name="p" required></label>
+        <label class="campo">Jogador 3 (duplas) <input name="p"></label>
+        <label class="campo">Jogador 4 (duplas) <input name="p"></label>
+      </div>
+      <div class="acoes"><button class="principal">Adicionar à fila</button></div>
+    </form>
+    <p class="mensagem" id="mensagem" role="alert" hidden></p>
+
+    <h2>Fila</h2>
+    <div id="fila"></div>
+
+    <h2>Quadras</h2>
+    <div id="quadras"></div>
+  </div>
+</div>
+
+<script>
+const rotulo = { free: "Livre", game: "Em jogo", lesson: "Aula", reservation: "Reservada", closed: "Interditada" };
+const hhmm = iso => iso ? iso.slice(11, 16) : "";
+const $ = id => document.getElementById(id);
+const el = (tag, cls, texto) => { const e = document.createElement(tag); if (cls) e.className = cls; if (texto != null) e.textContent = texto; return e; };
+let token = sessionStorage.getItem("harmonia-staff") || "";
+
+async function chamar(metodo, caminho, corpo) {
+  const r = await fetch(caminho, {
+    method: metodo,
+    headers: { "Content-Type": "application/json", "X-Staff-Token": token },
+    body: corpo ? JSON.stringify(corpo) : undefined,
+  });
+  if (r.status === 401) { sair("Código inválido. Entre de novo."); throw new Error("401"); }
+  if (!r.ok) {
+    const erro = await r.json().catch(() => ({}));
+    const detalhe = typeof erro.detail === "string" ? erro.detail : "Confira os dados.";
+    throw new Error(detalhe);
+  }
+  return r.status === 204 ? null : r.json();
+}
+
+function avisar(texto) { $("mensagem").textContent = texto; $("mensagem").hidden = !texto; }
+async function acao(fn) { try { avisar(""); await fn(); await carregar(); } catch (e) { if (e.message !== "401") avisar(e.message); } }
+
+function sair(texto) {
+  token = ""; sessionStorage.removeItem("harmonia-staff");
+  $("painel").hidden = true; $("entrar").hidden = false;
+  $("erro-entrar").textContent = texto || ""; $("erro-entrar").hidden = !texto;
+}
+
+$("entrar").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  token = $("codigo").value;
+  try {
+    await chamar("POST", "/api/staff/check");
+    sessionStorage.setItem("harmonia-staff", token);
+    $("entrar").hidden = true; $("painel").hidden = false; $("codigo").value = "";
+    carregar();
+  } catch (e) { if (e.message !== "401") sair(e.message); }
+});
+
+$("novo-grupo").addEventListener("submit", ev => {
+  ev.preventDefault();
+  const nomes = [...ev.target.querySelectorAll("[name=p]")].map(i => i.value.trim()).filter(Boolean);
+  acao(async () => { await chamar("POST", "/api/staff/queue", { players: nomes }); ev.target.reset(); });
+});
+
+function desenhar(dados) {
+  $("agora").textContent = `Agora: ${dados.now.slice(11, 16)} · Fila ${dados.queue.open ? "aberta" : "fechada"}`;
+  const livresDaFila = dados.courts.filter(q => q.status === "free" && q.in_queue).map(q => q.court);
+
+  const fila = $("fila"); fila.replaceChildren();
+  if (dados.queue.groups.length === 0) fila.append(el("p", "sub", "Fila vazia."));
+  dados.queue.groups.forEach(g => {
+    const c = el("div", "cartao");
+    const topo = el("div");
+    topo.append(el("span", "posicao", `${g.position}º`), document.createTextNode(g.players.join(" e ")));
+    const espera = g.wait_minutes == null ? "sem previsão" : `espera ${g.wait_minutes} min`;
+    c.append(topo, el("div", "sub", `${g.match_type === "doubles" ? "Duplas" : "Simples"} · chegou ${hhmm(g.joined_at)} · ${espera}`));
+    const acoes = el("div", "acoes");
+    if (livresDaFila.length) {
+      const sel = el("select"); sel.setAttribute("aria-label", "Quadra");
+      livresDaFila.forEach(n => sel.append(new Option(`Quadra ${n}`, n)));
+      const entrar = el("button", "principal", "Colocar na quadra");
+      entrar.onclick = () => acao(() => chamar("POST", `/api/staff/courts/${sel.value}/from-queue`, { group_id: g.id }));
+      acoes.append(sel, entrar);
+    }
+    const remover = el("button", "secundario", "Remover da fila");
+    remover.onclick = () => confirm(`Remover ${g.players.join(" e ")} da fila?`) && acao(() => chamar("DELETE", `/api/staff/queue/${g.id}`));
+    acoes.append(remover);
+    c.append(acoes); fila.append(c);
+  });
+
+  const quadras = $("quadras"); quadras.replaceChildren();
+  dados.courts.forEach(q => {
+    const c = el("div", "cartao"), l = el("div", "linha");
+    l.append(el("strong", null, `Quadra ${q.court}${q.in_queue ? "" : " (fora da fila hoje)"}`), el("span", `status ${q.status}`, rotulo[q.status]));
+    c.append(l);
+    if (q.label) c.append(el("div", null, q.label));
+    if (q.release) c.append(el("div", "sub", `${q.status === "game" ? `Entrou ${hhmm(q.start)} · sai` : "Até"} ${hhmm(q.release)}`));
+    const acoes = el("div", "acoes");
+    if (q.status === "free") {
+      const tipo = el("select"); tipo.setAttribute("aria-label", "Ocupação");
+      [["game", "Jogo fora da fila"], ["lesson", "Aula"], ["reservation", "Reserva ou torneio"], ["closed", "Interditar (chuva/raio)"]]
+        .forEach(([v, t]) => tipo.append(new Option(t, v)));
+      const texto = el("input"); texto.placeholder = "Nomes separados por vírgula, ou descrição";
+      const ate = el("input"); ate.type = "time"; ate.setAttribute("aria-label", "Até");
+      const ok = el("button", "secundario", "Ocupar");
+      ok.onclick = () => acao(() => tipo.value === "game"
+        ? chamar("POST", `/api/staff/courts/${q.court}/game`, { players: texto.value.split(",").map(s => s.trim()).filter(Boolean) })
+        : chamar("POST", `/api/staff/courts/${q.court}/block`, { activity: tipo.value, label: texto.value, until: ate.value || null }));
+      acoes.append(tipo, texto, ate, ok);
+    } else {
+      const liberar = el("button", "secundario", "Liberar quadra");
+      liberar.onclick = () => confirm(`Liberar a quadra ${q.court}?`) && acao(() => chamar("DELETE", `/api/staff/courts/${q.court}`));
+      acoes.append(liberar);
+    }
+    c.append(acoes); quadras.append(c);
+  });
+}
+
+async function carregar() {
+  const r = await fetch("/api/status", { cache: "no-store" });
+  desenhar(await r.json());
+}
+
+if (token) { $("entrar").hidden = true; $("painel").hidden = false; carregar(); }
+setInterval(() => { if (token) carregar(); }, 30000);
+</script>
+</body>
+</html>

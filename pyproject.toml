@@ -3,7 +3,7 @@ name = "harmonia"
 version = "0.1.0"
 description = "Court rotation queue for Sociedade Harmonia de Tênis"
 requires-python = ">=3.12"
-dependencies = []  # production dependencies: none yet
+dependencies = ["fastapi==0.167.0", "uvicorn==0.56.0"]  # mirrored in requirements.txt
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
